@@ -3,17 +3,21 @@ name: PR preview
 # Builds a preview of the site for every pull request and posts the link
 # as a PR comment. The preview is published under the `gh-pages` branch at
 #   pr-preview/pr-<number>/
-# so it lives alongside the production site without touching it.
+# so it lives alongside the production site without touching it. deploy.yml
+# leaves pr-preview/ in place when it deploys the production site.
 
 on:
   pull_request:
     types: [opened, synchronize, reopened, closed]
 
-# All runs push to the same `gh-pages` branch; running them one at a time
-# avoids non-fast-forward push failures when several PRs are updated at
-# the same time.
+# Runs for the same PR go one at a time, so its previews deploy in order
+# and its cleanup runs after them. Runs for different PRs go in parallel:
+# GitHub cancels a group's pending run whenever another run queues behind
+# it, so a single group shared by all PRs would drop other PRs' previews
+# and cleanups. Parallel pushes to gh-pages (including deploy.yml's) are
+# reconciled by rebasing or retrying; see the deploy and cleanup steps.
 concurrency:
-  group: pr-preview
+  group: pr-preview-${{ github.event.pull_request.number }}
   cancel-in-progress: false
 
 permissions:
@@ -58,13 +62,19 @@ jobs:
             --baseURL "$PREVIEW_BASE/pr-preview/pr-$PR_NUMBER/"
 
       - name: Deploy preview
-        uses: peaceiris/actions-gh-pages@v4
+        uses: JamesIves/github-pages-deploy-action@v4
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./public
+          folder: public
+          branch: gh-pages
           # Only this subdirectory of gh-pages is cleaned and rewritten,
           # so the production site and other PR previews are left alone.
-          destination_dir: pr-preview/pr-${{ github.event.pull_request.number }}
+          target-folder: pr-preview/pr-${{ github.event.pull_request.number }}
+          clean: true
+          commit-message: "Deploy preview for PR #${{ github.event.pull_request.number }}"
+          # Other PRs' runs and deploy.yml push to gh-pages too. If one of
+          # their pushes lands first, rebase onto it instead of
+          # force-pushing over it.
+          force: false
 
       - name: Summarize changes
         env:
@@ -143,17 +153,30 @@ jobs:
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          git rm -r --ignore-unmatch "pr-preview/pr-$PR_NUMBER"
-          if git diff --cached --quiet; then
-            echo "No preview found for PR #$PR_NUMBER; nothing to remove."
-            echo "removed=false" >> "$GITHUB_OUTPUT"
-          else
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "Remove preview for PR #$PR_NUMBER"
-            git push origin gh-pages
-            echo "removed=true" >> "$GITHUB_OUTPUT"
-          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Other PRs' runs and deploy.yml push to gh-pages too. If our
+          # push is rejected, start over from the new tip of gh-pages.
+          max_attempts=5
+          for attempt in $(seq 1 "$max_attempts"); do
+            git fetch --no-tags --depth=1 origin gh-pages
+            git reset --quiet --hard FETCH_HEAD
+            git rm -r --quiet --ignore-unmatch "pr-preview/pr-$PR_NUMBER"
+            if git diff --cached --quiet; then
+              echo "No preview found for PR #$PR_NUMBER; nothing to remove."
+              echo "removed=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            git commit --quiet -m "Remove preview for PR #$PR_NUMBER"
+            if git push origin HEAD:gh-pages; then
+              echo "removed=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "Push rejected (attempt $attempt of $max_attempts); retrying."
+            sleep $((attempt * 5))
+          done
+          echo "::error::Could not remove the preview for PR #$PR_NUMBER after $max_attempts attempts."
+          exit 1
 
       - name: Delete preview comment
         if: steps.remove.outputs.removed == 'true'

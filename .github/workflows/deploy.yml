@@ -5,6 +5,13 @@ on:
     branches:
       - main
 
+# Deploy one push to main at a time, so an older build can never land on
+# top of a newer one. A newer push replaces a pending deploy, which is
+# fine: its commit includes the older commit's changes.
+concurrency:
+  group: deploy-gh-pages
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -28,11 +35,18 @@ jobs:
         run: hugo --minify
 
       - name: Deploy
-        uses: peaceiris/actions-gh-pages@v3
+        uses: JamesIves/github-pages-deploy-action@v4
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./public
-          # Keep the pr-preview/ directories created by pr-preview.yml;
-          # without this, every deploy to main would wipe them.
-          keep_files: true
+          folder: public
+          branch: gh-pages
+          # Replace the site on gh-pages with ./public, so deleted or
+          # renamed pages and old fingerprinted assets are removed, but
+          # keep the PR previews published by pr-preview.yml.
+          clean: true
+          clean-exclude: |
+            pr-preview/
+          # pr-preview.yml pushes to gh-pages too. If one of its pushes
+          # lands while this deploy is running, rebase onto it instead of
+          # force-pushing over it.
+          force: false
 
