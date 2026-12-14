@@ -43,7 +43,11 @@ jobs:
       - name: Setup Hugo
         uses: peaceiris/actions-hugo@v3
         with:
-          hugo-version: 'latest'
+          # Pinned to the last Hugo that bundles libsass: 0.170.0 removed
+          # it, and the hugo-book theme compiles its stylesheet with
+          # css.Sass, which now requires a Dart Sass binary. Revisit when
+          # the theme moves to Dart Sass.
+          hugo-version: '0.169.0'
           extended: true
 
       - name: Build
