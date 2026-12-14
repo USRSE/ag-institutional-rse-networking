@@ -28,4 +28,7 @@ jobs:
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./public
+          # Keep the pr-preview/ directories created by pr-preview.yml;
+          # without this, every deploy to main would wipe them.
+          keep_files: true
 

@@ -16,3 +16,11 @@ If you have a question or want to learn about the experiences of others, please 
 ## Website
 
 Built using [Hugo](https://gohugo.io). Theme is [Hugo Book](https://github.com/alex-shpak/hugo-book)
+
+## PR previews
+
+Every pull request gets a preview of the site with the proposed changes,
+published under `pr-preview/pr-<number>/` by
+[`.github/workflows/pr-preview.yml`](.github/workflows/pr-preview.yml).
+The workflow posts a comment on the PR with the preview link and a summary
+of the changed files, and removes the preview when the PR is closed.
