@@ -110,12 +110,17 @@ jobs:
                 if [ -n "$other" ]; then
                   # Renamed or copied: two paths on the line.
                   echo "- **$label**: \`$file\` → \`$other\`"
-                elif [[ "$file" == content/*.md ]]; then
+                elif [[ "$file" == content/*.md && "$st" != D* ]]; then
                   # Link content pages to their rendered preview URL.
+                  # Deleted pages have no rendered preview, so they fall
+                  # through to the plain listing below.
                   page="${file#content/}"
                   page="${page%.md}"
                   if [[ "$page" == */_index ]]; then
                     page="${page%/_index}"
+                  elif [[ "$page" == "_index" ]]; then
+                    # The site root renders at the preview URL itself.
+                    page=""
                   fi
                   if [ -z "$page" ]; then
                     echo "- **$label**: [\`$file\`]($PREVIEW_URL)"
