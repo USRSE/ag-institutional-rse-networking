@@ -10,9 +10,9 @@ excerpt: Takeaways from the USRSE'26 Birds of a Feather session on starting, fin
 
 On the first day of the 2026 USRSE Conference, RSEs gathered to talk about how to find, build, or strengthen their local communities at a Birds of a Feather session.
 
-About half (48%) of people at the BoF reported not having a group of peer RSEs at their institutions. This is significant because the BoF also asked about who RSEs go to for help and what the most frustrating part of their jobs is. Only 62% said they currently got help from someone on their team or institution, while 95% preferred to get help from someone on their team or institution. Recognition, followed by funding and AI, were named as the most frustrating issue they're dealing with. One of the main takeaways was to have a clear purpose to a group. Blurring the lines on if the purpose is for informal gatherings or formal ones can leave people dissatisfied with the group.
+We asked the attendees what part of their job was currently the most frustrating and saw a lack of recognition as the most common issue followed by funding and AI. These frustrations can be aided by an institutional community of individuals with the same problems. Even if that community is not able to solve the problems, having people with shared experiences can make it feel better. 95% of attendees said they preferred to get help from someone on their team or at their institution, while only 62% said they currently did. 
 
-But what would RSEs do in these communities? Attendees of the BoF ranked technical sharing, structural change, camaraderie and work advice, as their top priorities. While the following discussions were wide and varied, they circled around a central theme, that of finding community, connection, and recognition.
+But what would RSEs do in these communities? Attendees of the BoF ranked technical sharing, structural change, camaraderie and work advice, as their top priorities. While the following discussions were wide and varied, they circled around a central theme, that of finding community, connection, and recognition. One of the main takeaways was to have a clear purpose to a group. Blurring the lines on if the purpose is for informal gatherings or formal ones can leave people dissatisfied with the group.
 
 Below are some insights from the BoF on starting groups, finding groups, socializing, sustaining and formalizing groups. It is not meant to be an instruction manual but rather what RSEs told us.
 
@@ -35,11 +35,11 @@ How do you start a community? Launching a new community without an existing stru
 
 - [December Meetup Summary—Communities and People!](https://us-rse.org/ag-institutional-rse-networking/posts/2025-12-meeting-recap/)
 
-## Finding
+## Growing
 
 How do you find people? Because RSE titles are inconsistent across institutions, it can be hard to find and connect to them. Here are some active discovery strategies for you to grow a community network.
 
-**Mining Data & Systems:** Successful discovery tactics include analyzing grant award data (e.g., NSF award keywords), reviewing staff directories or Workday roles, and pulling user registries from high-performance computing (HPC) clusters.
+**Mining Data & Systems:** Successful discovery tactics include analyzing grant award data (e.g., NSF award keywords), reviewing staff directories or labs with open RSE-like positions, and pulling user registries from high-performance computing (HPC) clusters.
 
 **Targeting Key Subgroups:** Postdocs and early-career researchers frequently perform heavy software development without formal titles. Direct outreach via targeted listservs, department flyers, and local chapters of professional associations (such as ACM) can surface these hidden developers.
 
@@ -51,7 +51,7 @@ How do you find people? Because RSE titles are inconsistent across institutions,
 - Identifying common interests
 - Defining what an RSE is
 - Searching Workday (directory of people at an institution)
-- Unions gravitating towards compensation
+- Unions potentially not including many RSEs
 - Involving HR can have mixed results
 - ACM probably doesn't have enough RSEs
 - Flyers attracted mostly students
